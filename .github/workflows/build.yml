@@ -40,9 +40,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release download v1.6.1 --pattern "*.dmg" --dir intel_tmp
+          gh release download Fine --pattern "*.dmg" --dir intel_tmp
           INTEL_FILE=$(ls intel_tmp/*.dmg | head -n 1)
           mv "$INTEL_FILE" "GlassPane-v1.6.2-Intel.dmg"
+
 
       - name: Publish Release v1.6.2 (Intel and Apple Silicon)
         uses: softprops/action-gh-release@v2
