@@ -82,7 +82,7 @@ GlassPane automatically saves every change (window coordinates, dimensions, blur
 
 ## 📦 Installation
 
-1. Visit the [**Releases**](../../releases) page and download **`GlassPane-1.6.dmg`**.
+1. Visit the [**Releases**](../../releases) page and download **`GlassPane-xxx(xxx).dmg`**.
 2. Open the `.dmg` installer and drag **`GlassPane.app`** into your **Applications** folder.
 3. Launch **GlassPane** from Applications or Spotlight (`Cmd + Space`).
    > **First-Launch Note:** Because this open-source release is not signed with a paid Apple Developer certificate, if macOS displays a security warning on first launch, **Right-click (or Control-click) `GlassPane.app` → Open → Open**.
