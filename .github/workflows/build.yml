@@ -1,4 +1,4 @@
-name: Build Apple Silicon DMG
+name: Build & Publish v1.6.2 (Universal Release)
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 jobs:
-  build-arm64:
+  build-and-release:
     runs-on: macos-15
     steps:
       - name: Checkout repository
@@ -31,14 +31,48 @@ jobs:
           python build_app.py
           codesign --force --deep --sign - dist/GlassPane.app
 
-      - name: Build & Rename ARM64 DMG
+      - name: Build Apple Silicon DMG
         run: |
           python make_dmg.py
-          mv GlassPane-*.dmg GlassPane-v1.6.1-arm64.dmg
+          mv GlassPane-*.dmg "GlassPane-v1.6.2-Apple-Silicon.dmg"
 
-      - name: Publish to Release v1.6.1 (Apple Silicon)
+      - name: Fetch & Rename Intel DMG from v1.6.1 Prerelease
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download v1.6.1 --pattern "*.dmg" --dir intel_tmp
+          INTEL_FILE=$(ls intel_tmp/*.dmg | head -n 1)
+          mv "$INTEL_FILE" "GlassPane-v1.6.2-Intel.dmg"
+
+      - name: Publish Release v1.6.2 (Intel and Apple Silicon)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.6.1
-          name: Release v1.6.1 (Apple Silicon)
-          files: GlassPane-v1.6.1-arm64.dmg
+          tag_name: v1.6.2
+          name: Release v1.6.2 (Intel and Apple Silicon)
+          prerelease: false
+          files: |
+            GlassPane-v1.6.2-Apple-Silicon.dmg
+            GlassPane-v1.6.2-Intel.dmg
+          body: |
+            ## ❖ GlassPane v1.6.2 — Intel & Apple Silicon Release
+
+            **GlassPane** brings macOS’s native, GPU-accelerated `NSVisualEffectView` Gaussian blur to floating, resizable, customizable glass panes that stay on your screen—even over fullscreen videos.
+
+            ### ✨ What’s New in v1.6.2
+            * **Native Apple Silicon (`arm64`) Support:** Added a dedicated native build for M1, M2, M3, and M4+ Macs (`GlassPane-v1.6.2-Apple-Silicon.dmg`) running natively without Rosetta 2.
+            * **Intel (`x86_64`) Support:** Includes the dedicated Intel build (`GlassPane-v1.6.2-Intel.dmg`) for Intel-based Macs.
+            * **Valid Bundle Code Signatures:** Both `.app` bundles are cleanly signed so macOS will not falsely flag downloaded copies as damaged.
+
+            ---
+
+            ### 📦 Installation
+            1. Download the `.dmg` matching your Mac from the **Assets** below:
+               * **M1 / M2 / M3 / M4+ Macs:** `GlassPane-v1.6.2-Apple-Silicon.dmg`
+               * **Intel Macs:** `GlassPane-v1.6.2-Intel.dmg`
+            2. Open the `.dmg` file and drag **`GlassPane.app`** into your **Applications** folder.
+            3. Launch **GlassPane** from Applications or Spotlight (`Cmd + Space`).
+
+            > **⚠️ First-Launch Gatekeeper Disclaimer:** Because **GlassPane** is an independent open-source project not notarized with a paid Apple Developer ID, macOS will block it on first launch after downloading from a browser:
+            > * **macOS Monterey / Ventura / Sonoma:** **Right-click (or Control-click) `GlassPane.app`** in Applications → select **Open** → click **Open**.
+            > * **macOS Sequoia & newer:** Try opening `GlassPane.app`, click **Done**, then go to **System Settings → Privacy & Security** and click **Open Anyway**.
+            > * **Terminal Shortcut (All Versions):** Run `xattr -cr /Applications/GlassPane.app` to remove the browser quarantine flag.
