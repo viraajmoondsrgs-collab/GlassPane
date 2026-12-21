@@ -5,7 +5,7 @@ from Cocoa import (
     NSFontAttributeName, NSBitmapImageRep, NSPNGFileType
 )
 
-SCRIPT_NAME = "/Users/suhani/blur_window.py"
+SCRIPT_NAME = "blur_window.py"
 APP_NAME = "GlassPane"
 BUNDLE_ID = "com.trio.windowmanager.glasspane"
 VERSION = "1.6"
